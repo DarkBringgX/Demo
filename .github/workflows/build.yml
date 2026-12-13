@@ -1,0 +1,26 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q WatcherDemo.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Get Spine 2.1 runtime
+        run: cd WatcherDemo && bash tools/fetch_spine_runtime.sh
+      - name: Build
+        run: cd WatcherDemo && gradle assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WatcherDemo-apk
+          path: WatcherDemo/app/build/outputs/apk/debug/app-debug.apk
