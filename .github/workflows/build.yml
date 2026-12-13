@@ -10,10 +10,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Find project
         run: |
-          for z in *.zip; do [ -f "$z" ] && unzip -q -o "$z" -d "unz_$(basename "$z" .zip)"; done
+          for z in WatcherDemo*.zip; do [ -f "$z" ] && unzip -q -o "$z" -d "unz_$(basename "$z" .zip)"; done
           S=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
           if [ -z "$S" ]; then echo "settings.gradle not found anywhere"; exit 1; fi
           echo "ROOT=$(dirname "$S")" >> "$GITHUB_ENV"
+      - name: Apply patch
+        run: |
+          if [ -f patch.zip ]; then unzip -q -o patch.zip -d "$ROOT"; echo "patch applied"; else echo "no patch"; fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
