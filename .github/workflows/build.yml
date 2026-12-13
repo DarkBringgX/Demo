@@ -8,7 +8,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q WatcherDemo.zip
+      - name: Find project
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -q -o "$z" -d "unz_$(basename "$z" .zip)"; done
+          echo "--- repo contents ---"
+          ls -R . | head -40
+          S=$(find . -name settings.gradle -not -path './.git/*' | head -n 1)
+          if [ -z "$S" ]; then echo "settings.gradle not found anywhere"; exit 1; fi
+          echo "ROOT=$(dirname "$S")" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,10 +24,4 @@ jobs:
         with:
           gradle-version: 8.7
       - name: Get Spine 2.1 runtime
-        run: cd WatcherDemo && bash tools/fetch_spine_runtime.sh
-      - name: Build
-        run: cd WatcherDemo && gradle assembleDebug --stacktrace
-      - uses: actions/upload-artifact@v4
-        with:
-          name: WatcherDemo-apk
-          path: WatcherDemo/app/build/outputs/apk/debug/app-debug.apk
+        run: cd "$ROOT" && bash to
